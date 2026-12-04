@@ -20,10 +20,8 @@ h1, h2, h3 { text-transform: uppercase; }
 
 .nav { background: var(--color-ink); color: var(--color-paper); }
 .nav__inner { display: flex; align-items: center; justify-content: space-between; gap: var(--space-lg); min-height: var(--nav-height); }
-.wordmark { display: inline-flex; align-items: center; gap: var(--space-xs); color: var(--color-paper); text-decoration: none; font: var(--display-weight) var(--text-xl)/1 var(--font-display); letter-spacing: 0; text-transform: uppercase; }
-.wordmark svg { width: 28px; height: 28px; flex-shrink: 0; }
-.mark__a { fill: var(--color-accent); }
-.mark__b { fill: var(--color-paper); }
+.wordmark { display: inline-flex; align-items: center; flex-shrink: 0; text-decoration: none; }
+.wordmark img { display: block; width: auto; height: 36px; }
 .nav__links { display: flex; align-items: center; gap: var(--space-lg); margin: 0; padding: 0; list-style: none; }
 .nav__links a:not(.btn) { color: var(--color-paper); font-weight: 500; text-decoration: underline; text-decoration-color: transparent; text-underline-offset: 0.3em; transition: text-decoration-color var(--dur-short) var(--ease-out); }
 .nav__links a:not(.btn):hover { text-decoration-color: var(--color-accent); }

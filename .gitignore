@@ -2,6 +2,7 @@ node_modules/
 dist/
 release/
 .publicar/
+*.zip
 *.log
 .DS_Store
 .hallmark/screens/

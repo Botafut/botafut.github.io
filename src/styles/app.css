@@ -23,10 +23,8 @@ h1, h2, h3 { text-transform: uppercase; }
 /* the bar, an ink slab like the homepage's */
 .bar { position: sticky; top: 0; z-index: var(--z-sticky-nav); background: var(--color-ink); color: var(--color-paper); }
 .bar__inner { display: flex; align-items: stretch; gap: var(--space-xl); min-height: var(--bar-height); }
-.wordmark { display: inline-flex; align-items: center; gap: var(--space-xs); color: var(--color-paper); text-decoration: none; font: var(--display-weight) var(--text-xl)/1 var(--font-display); text-transform: uppercase; white-space: nowrap; }
-.wordmark svg { width: 28px; height: 28px; flex-shrink: 0; }
-.mark__a { fill: var(--color-accent); }
-.mark__b { fill: var(--color-paper); }
+.wordmark { display: inline-flex; align-items: center; flex-shrink: 0; text-decoration: none; }
+.wordmark img { display: block; width: auto; height: 36px; }
 .bar a:focus-visible { outline: 2px solid var(--color-focus-on-ink); outline-offset: 2px; }
 .tabs { display: flex; gap: var(--space-2xs); overflow-x: auto; scrollbar-width: none; }
 .tab { position: relative; display: inline-flex; align-items: center; gap: var(--space-xs); padding: 0 var(--space-md); color: var(--color-on-ink-muted); font-weight: 500; text-decoration: none; white-space: nowrap; transition: color var(--dur-short) var(--ease-out); }
