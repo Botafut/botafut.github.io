@@ -1,0 +1,46 @@
+[
+ {
+  "scope": "app",
+  "shape": "app screen",
+  "theme": "sport",
+  "axes": "light/display-condensed/chromatic-volt",
+  "hero": "none (app screen)",
+  "nav": "ink slab, split-circle mark, wordmark and three tabs with a volt bar under the current one",
+  "footer": "none (app)",
+  "imagery": "product built, no photographs",
+  "photos": [],
+  "entry": "elenco",
+  "sections": [
+   "elenco: add form in a paper-2 well beside the roster table",
+   "sorteio: controls well, teams as ink panels with mono weights and sums, difference in one volt block",
+   "pagamentos: receiver form, PIX card with QR, payments table with the green check"
+  ],
+  "signature": "drawn teams as ink panels named Time A, B, C; green check beside whoever paid",
+  "waived": [],
+  "prompt": "Restyle do app para a identidade da homepage (tema Sport, site/tokens.css), escolhida pelo usuario",
+  "date": "2026-12-04",
+  "mode": "build"
+ },
+ {
+  "scope": "app",
+  "shape": "app screen",
+  "theme": "dose",
+  "axes": "light/grotesk-sans/chromatic-green",
+  "hero": "none (app screen)",
+  "nav": "top bar, wordmark and three tabs",
+  "footer": "none (app)",
+  "imagery": "product built, no photographs",
+  "photos": [],
+  "entry": "elenco",
+  "sections": [
+   "elenco: add form on a plastic tray beside the roster table",
+   "sorteio: controls tray, teams as tinted plastic trays of paper labels",
+   "pagamentos: receiver form, PIX label with QR, payments table with the green stamp"
+  ],
+  "signature": "drawn teams as tinted plastic trays; green paid stamp",
+  "waived": [],
+  "prompt": "App de PC e site mobile para organizar pelada: jogadores com nivel, sorteio equilibrado, pagamento PIX com comprovante",
+  "date": "2026-12-04",
+  "mode": "build"
+ }
+]

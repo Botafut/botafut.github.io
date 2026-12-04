@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <title>BOTAFUT</title>
+  <!-- Ícone do app: o círculo central do campo dividido em dois times iguais (colete e sem colete). -->
+  <rect width="1024" height="1024" fill="#00082E"/>
+  <rect x="500" y="0" width="24" height="1024" fill="#F7F9FC" fill-opacity="0.22"/>
+  <path d="M488 212.96A300 300 0 0 0 488 811.04Z" fill="#C8E928"/>
+  <path d="M536 212.96A300 300 0 0 1 536 811.04Z" fill="#F7F9FC"/>
+</svg>

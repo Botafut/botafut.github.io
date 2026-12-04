@@ -1,0 +1,74 @@
+{
+  "name": "botafut",
+  "productName": "BotaFut",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Organiza a pelada: elenco com níveis, sorteio equilibrado de times e controle de pagamento por PIX.",
+  "author": "BotaFut",
+  "type": "module",
+  "main": "electron/main.cjs",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "test:banco": "vitest run supabase",
+    "app": "npm run build && electron .",
+    "dist": "npm run build && electron-builder --win",
+    "publicar": "npm test && npm run build && node scripts/publicar-site.mjs"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.6.1",
+    "@fontsource/albert-sans": "^5.3.0",
+    "@fontsource/jetbrains-mono": "^5.3.0",
+    "@fontsource/saira-condensed": "^5.3.0",
+    "@supabase/supabase-js": "^2.120.0",
+    "@types/qrcode": "^1.5.6",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "electron": "^45.6.1",
+    "electron-builder": "^26.18.0",
+    "qrcode": "^1.5.4",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.1",
+    "vitest": "^5.1.2"
+  },
+  "build": {
+    "appId": "br.botafut.app",
+    "productName": "BotaFut",
+    "copyright": "BotaFut",
+    "directories": {
+      "output": "release",
+      "buildResources": "build"
+    },
+    "files": [
+      "dist/**/*",
+      "electron/**/*",
+      "build/icon.png",
+      "package.json"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.png"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "BotaFut",
+      "artifactName": "BotaFut-instalador.${ext}"
+    }
+  }
+}

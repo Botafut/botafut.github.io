@@ -1,0 +1,10 @@
+node_modules/
+dist/
+release/
+.publicar/
+*.log
+.DS_Store
+.hallmark/screens/
+.hallmark/shots*/
+.claude/
+.env*.local

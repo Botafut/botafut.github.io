@@ -1,0 +1,117 @@
+import { useEffect, useRef, useState } from "react";
+import type { ProofStore } from "../lib/proofs";
+import { when } from "../lib/format";
+import type { Payment, Player } from "../lib/types";
+import { Icon } from "./Icon";
+
+interface Props {
+  player: Player;
+  pay: Payment;
+  proofs: ProofStore;
+  online: boolean;
+  onClose: () => void;
+  onConfirm: () => void;
+  onReject: () => void;
+}
+
+type Loaded = { state: "loading" } | { state: "error"; message: string } | { state: "ready"; url: string; type: string; name: string };
+
+export function ProofDialog({ player, pay, proofs, online, onClose, onConfirm, onReject }: Props) {
+  const ref = useRef<HTMLDialogElement>(null);
+  const [proof, setProof] = useState<Loaded>({ state: "loading" });
+
+  useEffect(() => {
+    const d = ref.current;
+    if (d && !d.open) d.showModal();
+  }, []);
+
+  useEffect(() => {
+    let url: string | null = null;
+    let alive = true;
+    if (!pay.proofId) {
+      setProof({ state: "error", message: "Esse pagamento não tem comprovante anexado." });
+      return;
+    }
+    setProof({ state: "loading" });
+    proofs
+      .open(pay.proofId, { name: pay.proofName, type: pay.proofType })
+      .then((p) => {
+        if (!alive) return;
+        if (!p) {
+          setProof({
+            state: "error",
+            message: online
+              ? "O arquivo do comprovante não está mais na nuvem. Peça para enviar de novo."
+              : "O arquivo do comprovante não está mais neste computador. Peça para enviar de novo.",
+          });
+          return;
+        }
+        url = URL.createObjectURL(p.blob);
+        setProof({ state: "ready", url, type: p.type, name: p.name });
+      })
+      .catch(() =>
+        alive &&
+        setProof({
+          state: "error",
+          message: online ? "Não deu para baixar o comprovante. Confira a internet e abra de novo." : "Não deu para abrir o comprovante. Feche e tente de novo.",
+        }),
+      );
+    return () => {
+      alive = false;
+      if (url) URL.revokeObjectURL(url);
+    };
+  }, [pay.proofId, pay.proofName, pay.proofType, proofs, online]);
+
+  return (
+    <dialog
+      ref={ref}
+      className="dialog"
+      aria-labelledby="comp-titulo"
+      onClose={onClose}
+      onClick={(e) => {
+        if (e.target === ref.current) ref.current?.close();
+      }}
+    >
+      <div className="dialog__head">
+        <div>
+          <h2 id="comp-titulo">Comprovante de {player.name}</h2>
+          {pay.sentAt && <p className="dialog__meta">Anexado em <span className="mono">{when(pay.sentAt)}</span></p>}
+        </div>
+        <button type="button" className="btn btn--icon btn--quiet" onClick={() => ref.current?.close()} aria-label="Fechar">
+          <Icon name="close" />
+        </button>
+      </div>
+
+      <div className="dialog__body">
+        {proof.state === "loading" && <div className="skeleton" aria-label="Abrindo o comprovante" />}
+        {proof.state === "error" && (
+          <p className="help help--error" role="alert">
+            {proof.message}
+          </p>
+        )}
+        {proof.state === "ready" &&
+          (proof.type === "application/pdf" ? (
+            <object data={proof.url} type="application/pdf" className="dialog__pdf" aria-label={`PDF ${proof.name}`}>
+              <a href={proof.url} download={proof.name}>
+                Baixar {proof.name}
+              </a>
+            </object>
+          ) : (
+            <img src={proof.url} alt={`Comprovante enviado para o pagamento de ${player.name}`} className="dialog__img" />
+          ))}
+      </div>
+
+      {pay.status === "review" && (
+        <div className="dialog__actions">
+          <button type="button" className="btn btn--quiet" onClick={onReject}>
+            Recusar
+          </button>
+          <button type="button" className="btn btn--primary" onClick={onConfirm}>
+            <Icon name="check" />
+            Confirmar pagamento
+          </button>
+        </div>
+      )}
+    </dialog>
+  );
+}

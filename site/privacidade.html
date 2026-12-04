@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Política de privacidade do BOTAFUT</title>
+<meta name="description" content="O que o BOTAFUT guarda, onde os dados ficam, quem vê e como pedir para corrigir ou apagar.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@800&family=Albert+Sans:wght@400;500&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="privacidade.css">
+</head>
+<body>
+<a class="skip" href="#main">Pular para o conteúdo</a>
+
+<header class="nav">
+  <div class="container nav__inner">
+    <a class="wordmark" href="index.html" aria-label="BOTAFUT, página inicial">
+      <svg viewBox="0 0 32 32" aria-hidden="true" focusable="false">
+        <path class="mark__a" d="M14.5 2.08A14 14 0 0 0 14.5 29.92Z"/>
+        <path class="mark__b" d="M17.5 2.08A14 14 0 0 1 17.5 29.92Z"/>
+      </svg>
+      Botafut
+    </a>
+    <ul class="nav__links">
+      <li><a href="index.html#niveis">Níveis</a></li>
+      <li><a href="index.html#pagamento">Pagamento</a></li>
+      <li><a class="btn btn--on-ink" href="index.html#usar">Usar agora</a></li>
+    </ul>
+  </div>
+</header>
+
+<main id="main">
+  <div class="container">
+    <div class="doc-head">
+      <h1>Política de privacidade</h1>
+      <p class="lead">O que o BOTAFUT guarda, onde fica e quem vê.</p>
+      <p class="doc-meta">Atualizada em <time datetime="2026-12-04">4 de dezembro de 2026</time></p>
+    </div>
+
+    <div class="doc">
+      <nav class="toc" aria-labelledby="toc-title">
+        <p id="toc-title">Nesta página</p>
+        <ol>
+          <li><a href="#resumo">Resumo</a></li>
+          <li><a href="#responsavel">Responsável</a></li>
+          <li><a href="#dados">Dados usados</a></li>
+          <li><a href="#onde">Onde ficam</a></li>
+          <li><a href="#compartilhamento">Compartilhamento</a></li>
+          <li><a href="#tempo">Prazo</a></li>
+          <li><a href="#direitos">Seus direitos</a></li>
+          <li><a href="#site">Este site</a></li>
+          <li><a href="#mudancas">Mudanças</a></li>
+        </ol>
+      </nav>
+
+      <article class="prose">
+        <h2 id="resumo">Em resumo</h2>
+        <p>Na versão para Windows, tudo o que você cadastra fica no seu computador. Nada vai para servidores do BOTAFUT.</p>
+        <div class="sheet-wrap">
+          <table class="sheet">
+            <thead><tr><th scope="col">Dado</th><th scope="col">Para quê</th><th scope="col">Onde fica</th></tr></thead>
+            <tbody>
+              <tr><td>Nome e nível dos jogadores</td><td>Montar a lista e sortear os times</td><td>No computador onde o BOTAFUT está instalado</td></tr>
+              <tr><td>Nome, chave PIX, cidade e valor do organizador</td><td>Gerar o QR Code do PIX</td><td>No mesmo computador</td></tr>
+              <tr><td>Comprovantes de pagamento</td><td>Conferir quem pagou</td><td>No mesmo computador</td></tr>
+              <tr><td>Situação de cada pagamento</td><td>Mostrar quem pagou, quem está em análise e quem falta</td><td>No mesmo computador</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h2 id="responsavel">Quem responde pelos dados</h2>
+        <p>O BOTAFUT é mantido por <span class="fill" data-fill="responsavel">nome ou empresa responsável</span>. Para qualquer pedido sobre seus dados, escreva para <span class="fill" data-fill="contato">e-mail de contato</span>.</p>
+        <p>Na versão para Windows, quem cadastra os jogadores e os pagamentos é o organizador da pelada, no computador dele. Esses dados não chegam até nós.</p>
+
+        <h2 id="dados">Que dados o BOTAFUT usa</h2>
+        <ul>
+          <li>Dos jogadores: nome, nível (de horrível a muito bom), se vai à pelada, situação do pagamento e o comprovante enviado.</li>
+          <li>Do organizador: nome, chave PIX (que pode ser CPF, telefone, e-mail ou chave aleatória), cidade e valor por jogador.</li>
+        </ul>
+        <p>Um comprovante pode trazer outros dados impressos pelo banco, como nome completo, parte do CPF e a instituição. O BOTAFUT não lê o conteúdo do arquivo: só guarda para o organizador conferir. O BOTAFUT nunca pede senha de banco e não tem acesso a nenhuma conta.</p>
+
+        <h2 id="onde">Onde os dados ficam</h2>
+        <p>Versão para Windows: no armazenamento interno do programa, no próprio computador. O programa não pede conta nem login.</p>
+        <p>Versão para celular: quando ela abrir, nomes, níveis, comprovantes e a chave PIX de quem recebe vão ficar num banco de dados na nuvem, o Supabase, para que o organizador e os jogadores vejam a mesma lista. Antes disso, esta política vai dizer em que país os dados ficam e com quais proteções.</p>
+
+        <h2 id="compartilhamento">Com quem compartilhamos</h2>
+        <p>Com ninguém. O BOTAFUT não vende dados, não mostra anúncios e não usa seus dados para publicidade.</p>
+        <p>O pagamento acontece no app do seu banco. O BOTAFUT gera o QR Code, e o dinheiro vai direto da conta do jogador para a conta do organizador.</p>
+
+        <h2 id="tempo">Por quanto tempo</h2>
+        <p>Na versão para Windows, os dados ficam até o organizador apagar:</p>
+        <ul>
+          <li>Remover um jogador apaga também o pagamento e o comprovante dele.</li>
+          <li>O botão Nova pelada zera os pagamentos, apaga os comprovantes e descarta o último sorteio. A lista de jogadores continua.</li>
+          <li>Essas ações podem ser desfeitas por 8 segundos. Depois disso, os comprovantes saem do computador.</li>
+        </ul>
+
+        <h2 id="direitos">Seus direitos</h2>
+        <p>Pela Lei Geral de Proteção de Dados (Lei nº 13.709/2018), você pode pedir:</p>
+        <ul>
+          <li>confirmação de que seus dados são tratados e acesso a eles;</li>
+          <li>correção de dados incompletos ou errados;</li>
+          <li>eliminação dos dados, ou bloqueio dos que forem desnecessários;</li>
+          <li>portabilidade dos dados para outro serviço;</li>
+          <li>informação sobre com quem eles foram compartilhados;</li>
+          <li>revogação do consentimento, quando ele for a base do uso.</li>
+        </ul>
+        <p>Na versão para Windows, quem tem os seus dados é o organizador da sua pelada: peça a ele para corrigir ou apagar. Para falar com o BOTAFUT, use o contato da seção <a href="#responsavel">Quem responde pelos dados</a>.</p>
+
+        <h2 id="site">Este site</h2>
+        <p>Esta página e a página inicial não usam cookies de rastreamento nem ferramentas de análise. As fontes do site vêm do Google Fonts, então o seu navegador se conecta aos servidores do Google para baixá-las.</p>
+
+        <h2 id="mudancas">Mudanças nesta política</h2>
+        <p>Quando esta política mudar, a data no topo muda junto. Mudanças grandes, como a abertura da versão para celular, serão avisadas aqui antes de valer.</p>
+      </article>
+    </div>
+  </div>
+</main>
+
+<footer class="footer">
+  <div class="container">
+    <p class="footer__mast">Botafut</p>
+    <div class="footer__row">
+      <ul class="footer__links">
+        <li><a href="index.html#niveis">Níveis</a></li>
+        <li><a href="index.html#pagamento">Pagamento</a></li>
+        <li><a href="index.html#usar">Usar agora</a></li>
+        <li><a href="privacidade.html" aria-current="page">Política de privacidade</a></li>
+      </ul>
+      <p class="footer__legal">© 2026 Botafut</p>
+    </div>
+  </div>
+</footer>
+</body>
+</html>
