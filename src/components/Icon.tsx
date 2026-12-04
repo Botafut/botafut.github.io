@@ -8,6 +8,8 @@ const paths = {
   shuffle: "M4 7h3.5c3.5 0 5.5 10 9 10H20M4 17h3.5c1.4 0 2.6-1.6 3.6-3.6M13 9.6c1-1.5 2.1-2.6 3.5-2.6H20M17 4l3 3-3 3M17 14l3 3-3 3",
   clock: "M12 7v5l3 2M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0z",
   close: "M6 6l12 12M18 6L6 18",
+  chevron: "M9 6l6 6-6 6",
+  install: "M12 4v11M7.5 10.5L12 15l4.5-4.5M5 19h14",
 };
 
 export type IconName = keyof typeof paths;

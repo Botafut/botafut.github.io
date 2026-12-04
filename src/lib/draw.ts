@@ -233,6 +233,53 @@ export function drawTeams(players: DrawPlayer[], options: DrawOptions): DrawOutc
   return { teams, cost: best, spread };
 }
 
+// Sorteio por quantidade de times ----------------------------------------------------
+//
+// A pessoa escolhe quantos times quer. Todos os times saem do mesmo tamanho; quem sobra
+// vai para a reserva por sorteio. Antes disso, dá para tirar alguém de propósito
+// (chegou atrasado, está machucado): esses ficam na reserva sem entrar no sorteio.
+
+export const MIN_PER_TEAM = 2;
+
+/** As contas que a tela mostra antes de sortear. */
+export function lineupMath(going: number, benched: number, teamCount: number) {
+  const available = Math.max(0, going - benched);
+  const perTeam = teamCount > 0 ? Math.floor(available / teamCount) : 0;
+  const enough = teamCount >= 2 && perTeam >= MIN_PER_TEAM;
+  return { available, perTeam, drawn: enough ? available - perTeam * teamCount : 0, enough };
+}
+
+export interface LineupOptions {
+  teamCount: number;
+  /** ids de quem fica de fora por escolha */
+  benched?: string[];
+  rng?: () => number;
+  restarts?: number;
+}
+
+export interface Lineup extends DrawOutcome {
+  perTeam: number;
+  /** de fora por escolha, na ordem da lista */
+  chosen: string[];
+  /** de fora por sorteio */
+  drawn: string[];
+}
+
+export function drawLineup(players: DrawPlayer[], options: LineupOptions): Lineup {
+  const rng = options.rng ?? Math.random;
+  const benched = new Set(options.benched ?? []);
+  const chosen = players.filter((p) => benched.has(p.id));
+  const pool = players.filter((p) => !benched.has(p.id));
+  const { perTeam, drawn: extra, enough } = lineupMath(players.length, chosen.length, options.teamCount);
+  if (!enough) throw new Error(`São precisos ${options.teamCount * MIN_PER_TEAM} jogadores para ${options.teamCount} times.`);
+  // quem sobra é sorteado por igual entre todos, sem olhar o nível
+  const shuffled = shuffle(pool, rng);
+  const drawn = shuffled.slice(0, extra);
+  const playing = shuffled.slice(extra);
+  const out = drawTeams(playing, { teamSize: perTeam, rng, restarts: options.restarts });
+  return { ...out, perTeam, chosen: chosen.map((p) => p.id), drawn: drawn.map((p) => p.id) };
+}
+
 /** Gerador pseudoaleatório com semente, para testes reproduzíveis. */
 export function seeded(seed: number): () => number {
   let a = seed >>> 0;

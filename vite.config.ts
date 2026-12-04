@@ -1,6 +1,7 @@
+import { readFileSync } from "node:fs";
 import { defineConfig, loadEnv } from "vite";
 import react from "@vitejs/plugin-react";
-import { DEFAULT_SUPABASE_URL } from "./src/lib/cloud-defaults";
+import { DEFAULT_SUPABASE_URL } from "./src/lib/cloud-defaults.ts";
 
 // Regra de segurança de conteúdo (CSP) do app publicado: só roda o código do próprio app,
 // só conversa com o nosso Supabase e só mostra comprovantes abertos pelo próprio app (blob:).
@@ -34,6 +35,15 @@ export default defineConfig(({ mode }) => {
         apply: "build",
         transformIndexHtml: (html: string) =>
           html.replace(/(<meta charset="UTF-8" \/>)/, `$1\n    <meta http-equiv="Content-Security-Policy" content="${policy}" />`),
+      },
+      {
+        // o service worker sai com uma versão nova a cada build, para o celular trocar as cópias guardadas
+        name: "botafut-sw",
+        apply: "build",
+        generateBundle() {
+          const source = readFileSync(new URL("./pwa/sw.js", import.meta.url), "utf8").replaceAll("__VERSION__", Date.now().toString(36));
+          this.emitFile({ type: "asset", fileName: "sw.js", source });
+        },
       },
     ],
     server: { port: 5173, strictPort: true },

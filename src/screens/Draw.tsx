@@ -1,43 +1,64 @@
 import { useState } from "react";
 import type { ScreenProps } from "../App";
 import { Icon } from "../components/Icon";
-import { drawTeams } from "../lib/draw";
+import { drawLineup, lineupMath, MIN_PER_TEAM } from "../lib/draw";
 import { when } from "../lib/format";
 import { levelLabel, type Player } from "../lib/types";
 
 // Times por letra, como na homepage: Time A, Time B, Time C…
 export const teamName = (i: number) => `Time ${String.fromCharCode(65 + i)}`;
 
-const MIN_SIZE = 2;
-const MAX_SIZE = 11;
+const MIN_TEAMS = 2;
+const MAX_TEAMS = 8;
+
+const sameIds = (a: string[], b: string[]) => a.length === b.length && a.every((id) => b.includes(id));
 
 export function Draw({ state, update, notify }: ScreenProps) {
   const [copyState, setCopyState] = useState<"idle" | "done" | "error">("idle");
   const going = state.players.filter((p) => p.going);
-  const size = state.teamSize;
-  const fullTeams = Math.floor(going.length / size);
-  const rest = going.length % size;
-  const enough = fullTeams >= 2;
   const byId = new Map(state.players.map((p) => [p.id, p]));
+  const benchedSet = new Set(state.benched);
+  const benched = going.filter((p) => benchedSet.has(p.id));
+  // a lista de quem pode ir para a reserva abre sozinha só se já tem alguém marcado
+  const [benchOpen] = useState(() => benched.length > 0);
+
+  const count = state.teamCount;
+  const math = lineupMath(going.length, benched.length, count);
+  const reserveTotal = benched.length + math.drawn;
+  const maxTeams = Math.max(MIN_TEAMS, Math.min(MAX_TEAMS, Math.floor(going.length / MIN_PER_TEAM)));
+  const need = count * MIN_PER_TEAM - math.available;
 
   const draw = state.lastDraw;
-  const drawnIds = draw ? draw.teams.flat() : [];
+  const reserveIds = draw?.reserves ?? [];
+  const chosenIds = new Set(draw?.chosen ?? []);
+  const drawnIds = draw ? [...draw.teams.flat(), ...reserveIds] : [];
   const stale =
     !!draw &&
-    (draw.teamSize !== size ||
+    ((draw.teamCount ?? draw.teams.length) !== count ||
       drawnIds.length !== going.length ||
-      drawnIds.some((id) => !byId.get(id)?.going));
+      drawnIds.some((id) => !byId.get(id)?.going) ||
+      !sameIds(draw.chosen ?? [], benched.map((p) => p.id)));
 
-  const setSize = (n: number) => update((s) => ({ ...s, teamSize: Math.min(MAX_SIZE, Math.max(MIN_SIZE, n)) }));
+  const setCount = (n: number) => update((s) => ({ ...s, teamCount: Math.min(MAX_TEAMS, Math.max(MIN_TEAMS, Math.round(n))) }));
+  const toggleBench = (id: string) =>
+    update((s) => ({ ...s, benched: s.benched.includes(id) ? s.benched.filter((x) => x !== id) : [...s.benched, id] }));
 
   const run = () => {
-    const out = drawTeams(
+    const out = drawLineup(
       going.map((p) => ({ id: p.id, level: p.level })),
-      { teamSize: size },
+      { teamCount: count, benched: benched.map((p) => p.id) },
     );
     update((s) => ({
       ...s,
-      lastDraw: { at: Date.now(), teamSize: size, spread: out.spread, teams: out.teams.map((t) => t.players.map((p) => p.id)) },
+      lastDraw: {
+        at: Date.now(),
+        teamSize: out.perTeam,
+        teamCount: count,
+        spread: out.spread,
+        teams: out.teams.map((t) => t.players.map((p) => p.id)),
+        reserves: [...out.chosen, ...out.drawn],
+        chosen: out.chosen,
+      },
     }));
     setCopyState("idle");
   };
@@ -47,22 +68,32 @@ export function Draw({ state, update, notify }: ScreenProps) {
       const players = ids.map((id) => byId.get(id)).filter((p): p is Player => !!p);
       return { players, strength: players.reduce((a, p) => a + p.level, 0) };
     }) ?? [];
+  const reserves = reserveIds.map((id) => byId.get(id)).filter((p): p is Player => !!p);
+  // sorteios antigos (por jogadores por time) podiam ter um último time incompleto
   const hasPartial = !!draw && teams.some((t) => t.players.length < draw.teamSize);
+  const reserveNote = (p: Player) => (chosenIds.has(p.id) ? "Reserva por escolha" : "Sorteado para a reserva");
 
   const copy = async () => {
-    const lines = teams.map((t, i) => {
-      const incomplete = t.players.length < (draw?.teamSize ?? size);
+    const blocks = teams.map((t, i) => {
+      const incomplete = t.players.length < (draw?.teamSize ?? 0);
       const head = `*${teamName(i)}*${incomplete ? " (de fora)" : ""}`;
       return [head, ...t.players.map((p, n) => `${n + 1}. ${p.name}`)].join("\n");
     });
+    if (reserves.length) {
+      blocks.push(
+        ["*Reserva*", ...reserves.map((p, n) => `${n + 1}. ${p.name} (${chosenIds.has(p.id) ? "escolhido" : "sorteado"})`)].join("\n"),
+      );
+    }
     try {
-      await navigator.clipboard.writeText(lines.join("\n\n"));
+      await navigator.clipboard.writeText(blocks.join("\n\n"));
       setCopyState("done");
       notify({ message: "Times copiados. É só colar no grupo." });
     } catch {
       setCopyState("error");
     }
   };
+
+  const sortedGoing = [...going].sort((a, b) => a.name.localeCompare(b.name, "pt-BR"));
 
   return (
     <>
@@ -75,53 +106,84 @@ export function Draw({ state, update, notify }: ScreenProps) {
 
       <div className="draw-controls well">
         <div className="field">
-          <label htmlFor="por-time">Jogadores por time</label>
+          <label htmlFor="times">Quantos times</label>
           <div className="stepper">
-            <button type="button" className="btn btn--icon" onClick={() => setSize(size - 1)} disabled={size <= MIN_SIZE} aria-label="Um a menos por time">
+            <button type="button" className="btn btn--icon" onClick={() => setCount(count - 1)} disabled={count <= MIN_TEAMS} aria-label="Um time a menos">
               <Icon name="minus" />
             </button>
             <input
-              id="por-time"
-              name="por-time"
+              id="times"
+              name="times"
               className="input input--figure"
               type="number"
               inputMode="numeric"
-              min={MIN_SIZE}
-              max={MAX_SIZE}
-              value={size}
-              onChange={(e) => setSize(Number(e.target.value) || MIN_SIZE)}
+              min={MIN_TEAMS}
+              max={MAX_TEAMS}
+              value={count}
+              onChange={(e) => setCount(Number(e.target.value) || MIN_TEAMS)}
             />
-            <button type="button" className="btn btn--icon" onClick={() => setSize(size + 1)} disabled={size >= MAX_SIZE} aria-label="Um a mais por time">
+            <button type="button" className="btn btn--icon" onClick={() => setCount(count + 1)} disabled={count >= maxTeams} aria-label="Um time a mais">
               <Icon name="plus" />
             </button>
           </div>
         </div>
         <p className="draw-controls__math">
           <span className="num">{going.length}</span> confirmados:{" "}
-          {enough ? (
+          {math.enough ? (
             <>
-              <span className="num">{fullTeams}</span> times de <span className="num">{size}</span>
-              {rest > 0 && (
+              <span className="num">{count}</span> times de <span className="num">{math.perTeam}</span>
+              {reserveTotal > 0 && (
                 <>
-                  {" "}e <span className="num">{rest}</span> de fora
+                  {" "}e <span className="num">{reserveTotal}</span> na reserva
+                  {benched.length > 0 && math.drawn > 0 && (
+                    <>
+                      {" "}(<span className="num">{benched.length}</span> por escolha, <span className="num">{math.drawn}</span> por sorteio)
+                    </>
+                  )}
+                  {benched.length > 0 && math.drawn === 0 && " por escolha"}
+                  {benched.length === 0 && " por sorteio"}
                 </>
               )}
             </>
           ) : (
-            <>faltam {Math.max(0, size * 2 - going.length)} para dois times</>
+            <>
+              faltam <span className="num">{need}</span> para {count} times de {MIN_PER_TEAM}
+              {benched.length > 0 && ", sem contar a reserva"}
+            </>
           )}
         </p>
-        <button type="button" className="btn btn--primary" onClick={run} disabled={!enough}>
+        <button type="button" className="btn btn--primary" onClick={run} disabled={!math.enough}>
           <Icon name="shuffle" />
           {draw ? "Sortear de novo" : "Sortear times"}
         </button>
+
+        <details className="bench" open={benchOpen}>
+          <summary>
+            <Icon name="chevron" />
+            Reserva por escolha
+            {benched.length > 0 && <span className="bench__count num">{benched.length}</span>}
+          </summary>
+          <p className="help">Quem você marcar fica de fora do sorteio: chegou atrasado, está machucado ou vai revezar.</p>
+          {sortedGoing.length === 0 ? (
+            <p className="help">Ninguém confirmado ainda. Marque quem vai no elenco.</p>
+          ) : (
+            <ul className="bench__list" aria-label="Confirmados">
+              {sortedGoing.map((p) => (
+                <li key={p.id} className="pick">
+                  <input type="checkbox" id={`reserva-${p.id}`} checked={benchedSet.has(p.id)} onChange={() => toggleBench(p.id)} />
+                  <label htmlFor={`reserva-${p.id}`}>{p.name}</label>
+                </li>
+              ))}
+            </ul>
+          )}
+        </details>
       </div>
 
-      {!enough && (
+      {!math.enough && (
         <div className="empty">
-          <p className="empty__title">Faltam jogadores para dois times.</p>
+          <p className="empty__title">Faltam jogadores para {count} times.</p>
           <p>
-            Com {size} por time, o sorteio precisa de pelo menos {size * 2} confirmados. Hoje são {going.length}.
+            Cada time precisa de pelo menos {MIN_PER_TEAM}. Com {count} times, são {count * MIN_PER_TEAM} confirmados fora da reserva. Hoje são {math.available}.
           </p>
           <a className="btn" href="#elenco">
             Marcar quem vai
@@ -129,10 +191,10 @@ export function Draw({ state, update, notify }: ScreenProps) {
         </div>
       )}
 
-      {enough && !draw && (
+      {math.enough && !draw && (
         <div className="empty">
           <p className="empty__title">Nenhum sorteio ainda.</p>
-          <p>Confira quem vai no elenco, escolha quantos por time e sorteie. Dá para sortear de novo quantas vezes quiser.</p>
+          <p>Escolha quantos times e sorteie. Se não der certinho, quem sobrar vai para a reserva por sorteio. Dá para sortear de novo quantas vezes quiser.</p>
         </div>
       )}
 
@@ -148,7 +210,7 @@ export function Draw({ state, update, notify }: ScreenProps) {
 
           {stale && (
             <p className="notice" role="status">
-              A lista de quem vai mudou depois deste sorteio. Sorteie de novo para incluir todo mundo.
+              A lista de quem vai, a reserva ou a quantidade de times mudou depois deste sorteio. Sorteie de novo para valer.
             </p>
           )}
 
@@ -179,6 +241,24 @@ export function Draw({ state, update, notify }: ScreenProps) {
                 </article>
               );
             })}
+            {reserves.length > 0 && (
+              <article className="team team--bench" aria-labelledby="reserva-titulo">
+                <h3 id="reserva-titulo" className="team__name">
+                  Reserva
+                </h3>
+                <ol className="team__list">
+                  {reserves.map((p) => (
+                    <li key={p.id}>
+                      <span className="player">
+                        <span className="player__name">{p.name}</span>
+                        <span className="player__level">{reserveNote(p)}</span>
+                      </span>
+                      <span className="player__w">{p.level}</span>
+                    </li>
+                  ))}
+                </ol>
+              </article>
+            )}
           </div>
 
           <div className="result__actions">

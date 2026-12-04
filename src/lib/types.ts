@@ -42,9 +42,16 @@ export interface Receiver {
 
 export interface SavedDraw {
   at: number;
+  /** jogadores por time */
   teamSize: number;
   spread: number;
   teams: string[][]; // ids dos jogadores, time por time
+  /** quantos times foram pedidos (sorteios antigos não têm) */
+  teamCount?: number;
+  /** reserva: primeiro quem foi escolhido, depois quem foi sorteado */
+  reserves?: string[];
+  /** dos reservas, quem foi escolhido à mão */
+  chosen?: string[];
 }
 
 export interface AppState {
@@ -53,6 +60,11 @@ export interface AppState {
   payments: Record<string, Payment>;
   receiver: Receiver;
   autoApprove: boolean;
+  /** jogadores por time; não é mais escolhido na tela (o sorteio agora é por quantidade de times) */
   teamSize: number;
+  /** quantos times sortear */
+  teamCount: number;
+  /** quem fica na reserva por escolha, fora do sorteio */
+  benched: string[];
   lastDraw: SavedDraw | null;
 }

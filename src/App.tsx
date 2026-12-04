@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { InstallButton } from "./components/InstallButton";
 import { Wordmark } from "./components/Wordmark";
 import { cloud, useSession } from "./lib/cloud";
 import type { ProofStore } from "./lib/proofs";
@@ -141,19 +142,22 @@ function AdminApp() {
               </a>
             ))}
           </nav>
-          {cloud && (
-            <a className="bar__account" href="#conta" aria-current={tab === "conta" ? "page" : undefined}>
-              {session ? (
-                <>
-                  <span className={phase === "online" ? "bar__dot bar__dot--on" : "bar__dot"} aria-hidden="true" />
-                  Conta
-                  <span className="visually-hidden">{phase === "online" ? ", na nuvem" : ""}</span>
-                </>
-              ) : (
-                "Entrar"
-              )}
-            </a>
-          )}
+          <div className="bar__end">
+            <InstallButton notify={notify} />
+            {cloud && (
+              <a className="bar__account" href="#conta" aria-current={tab === "conta" ? "page" : undefined}>
+                {session ? (
+                  <>
+                    <span className={phase === "online" ? "bar__dot bar__dot--on" : "bar__dot"} aria-hidden="true" />
+                    Conta
+                    <span className="visually-hidden">{phase === "online" ? ", na nuvem" : ""}</span>
+                  </>
+                ) : (
+                  "Entrar"
+                )}
+              </a>
+            )}
+          </div>
         </div>
       </header>
 

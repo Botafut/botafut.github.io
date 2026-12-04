@@ -1,7 +1,7 @@
 {
   "name": "botafut",
   "productName": "BotaFut",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "private": true,
   "description": "Organiza a pelada: elenco com níveis, sorteio equilibrado de times e controle de pagamento por PIX.",
   "author": "BotaFut",

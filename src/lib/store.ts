@@ -28,6 +28,8 @@ export const initialState: AppState = {
   receiver: { name: "", keyType: "aleatoria", key: "", city: "", amountCents: 0 },
   autoApprove: false,
   teamSize: 5,
+  teamCount: 2,
+  benched: [],
   lastDraw: null,
 };
 
@@ -38,6 +40,8 @@ function normalize(parsed: Partial<AppState>): AppState {
     receiver: { ...initialState.receiver, ...parsed.receiver },
     payments: parsed.payments ?? {},
     players: parsed.players ?? [],
+    teamCount: Number.isInteger(parsed.teamCount) && (parsed.teamCount as number) >= 2 ? (parsed.teamCount as number) : 2,
+    benched: Array.isArray(parsed.benched) ? parsed.benched.filter((id) => typeof id === "string") : [],
   };
 }
 

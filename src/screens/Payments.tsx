@@ -92,7 +92,7 @@ export function Payments({ state, update, notify, proofs, link }: ScreenProps) {
   };
   const newGame = () => {
     const before = state;
-    update((s) => ({ ...s, payments: {}, lastDraw: null }));
+    update((s) => ({ ...s, payments: {}, lastDraw: null, benched: [] }));
     notify({ message: "Pagamentos zerados para a próxima pelada.", undo: before });
   };
 

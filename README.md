@@ -7,7 +7,7 @@ O mesmo código vira o **app de PC** (Electron) e o **site para celular** (React
 ## O que já funciona (fase 1)
 
 - **Elenco:** cadastro com nível (horrível, ruim, médio, bom, muito bom) e marcação de quem vai em cada pelada.
-- **Sorteio:** times com a mesma força e a mesma mistura de fracos e fortes. Quem sobra forma o time "de fora". Dá para copiar os times para o WhatsApp.
+- **Sorteio:** escolha quantos times (2 a 8) e o app monta times do mesmo tamanho, com a mesma força e a mesma mistura de fracos e fortes. Quando a conta não fecha, quem sobra vai para a reserva por sorteio; também dá para marcar alguém como reserva por escolha (chegou atrasado, machucado). Dá para copiar os times e a reserva para o WhatsApp.
 - **Pagamentos:** dados de quem recebe, com QR code e "PIX copia e cola" gerados no app. Para cada jogador, o comprovante anexado fica "em análise" até o ADM confirmar; aí aparece o carimbo verde. Também há "pagou em dinheiro", a opção de aprovar automaticamente e "Nova pelada" para zerar.
 
 Sem conta, tudo fica salvo **no aparelho onde o app roda**.
@@ -48,7 +48,12 @@ npm run publicar     # publica a homepage e o app no GitHub Pages
 - `electron/main.cjs`: janela do app de PC.
 - `site/`: a homepage e a política de privacidade.
 - `scripts/publicar-site.mjs`: monta o site (homepage + app) e envia para o branch `gh-pages`.
+- `public/manifest.webmanifest`, `pwa/sw.js` e `src/lib/install.ts`: o app instalável no celular (ver abaixo).
 
-## Próxima fase
+## Instalar no celular
 
-3. **Instalável no celular (PWA):** o site pode ser "adicionado à tela inicial" no Android e no iPhone, sem passar pelas lojas.
+O app publicado é instalável (PWA): no topo aparece um botão **Instalar**. No Android (Chrome, Edge, Samsung) ele abre a janela de instalar do navegador; no iPhone e nos navegadores sem essa janela, mostra o passo a passo pelo menu. O botão some quando o app já está instalado, no app de PC e na página da turma.
+
+O service worker (`pwa/sw.js`, copiado para `sw.js` no build com uma versão nova a cada build) busca sempre na rede primeiro e usa a última cópia guardada só sem internet. Ele cuida só dos arquivos do app; o Supabase passa direto. Não roda no app de PC.
+
+No iPhone, o app instalado guarda os dados separado do Safari: quem usa conta precisa entrar de novo uma vez.
