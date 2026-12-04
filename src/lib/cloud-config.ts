@@ -5,9 +5,10 @@
 // NUNCA coloque aqui a chave secreta (sb_secret_... ou service_role).
 //
 // Para testar com outro projeto, crie .env.local com VITE_SUPABASE_URL e VITE_SUPABASE_KEY.
+import { DEFAULT_SITE_URL, DEFAULT_SUPABASE_KEY, DEFAULT_SUPABASE_URL } from "./cloud-defaults";
 
-export const SUPABASE_URL: string = import.meta.env.VITE_SUPABASE_URL || "https://mpoelbxbqpwcpmkpgggm.supabase.co";
-export const SUPABASE_KEY: string = import.meta.env.VITE_SUPABASE_KEY || "sb_publishable_2Uv_gZDnKJElH4kbLubL6A_M1HW7WDZ";
+export const SUPABASE_URL: string = import.meta.env.VITE_SUPABASE_URL || DEFAULT_SUPABASE_URL;
+export const SUPABASE_KEY: string = import.meta.env.VITE_SUPABASE_KEY || DEFAULT_SUPABASE_KEY;
 
 // Onde o app fica publicado (GitHub Pages). O app de PC usa este endereço para montar o link da turma.
-export const SITE_URL: string = import.meta.env.VITE_SITE_URL || "https://botafut.github.io/app/";
+export const SITE_URL: string = import.meta.env.VITE_SITE_URL || DEFAULT_SITE_URL;

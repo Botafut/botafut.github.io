@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import type { ProofStore } from "../lib/proofs";
+import { shownInline, sniffProof, type ProofKind, type ProofStore } from "../lib/proofs";
 import { when } from "../lib/format";
 import type { Payment, Player } from "../lib/types";
 import { Icon } from "./Icon";
@@ -14,7 +14,7 @@ interface Props {
   onReject: () => void;
 }
 
-type Loaded = { state: "loading" } | { state: "error"; message: string } | { state: "ready"; url: string; type: string; name: string };
+type Loaded = { state: "loading" } | { state: "error"; message: string } | { state: "ready"; url: string; kind: ProofKind; name: string };
 
 export function ProofDialog({ player, pay, proofs, online, onClose, onConfirm, onReject }: Props) {
   const ref = useRef<HTMLDialogElement>(null);
@@ -35,7 +35,7 @@ export function ProofDialog({ player, pay, proofs, online, onClose, onConfirm, o
     setProof({ state: "loading" });
     proofs
       .open(pay.proofId, { name: pay.proofName, type: pay.proofType })
-      .then((p) => {
+      .then(async (p) => {
         if (!alive) return;
         if (!p) {
           setProof({
@@ -46,8 +46,15 @@ export function ProofDialog({ player, pay, proofs, online, onClose, onConfirm, o
           });
           return;
         }
-        url = URL.createObjectURL(p.blob);
-        setProof({ state: "ready", url, type: p.type, name: p.name });
+        // O app só abre o que reconhece pelos bytes, e com o tipo que ele mesmo descobriu.
+        const kind = await sniffProof(p.blob);
+        if (!alive) return;
+        if (!kind) {
+          setProof({ state: "error", message: "Esse arquivo não é uma foto nem um PDF. Recuse e peça para mandar o comprovante de novo." });
+          return;
+        }
+        url = URL.createObjectURL(new Blob([p.blob], { type: kind }));
+        setProof({ state: "ready", url, kind, name: p.name });
       })
       .catch(() =>
         alive &&
@@ -90,14 +97,21 @@ export function ProofDialog({ player, pay, proofs, online, onClose, onConfirm, o
           </p>
         )}
         {proof.state === "ready" &&
-          (proof.type === "application/pdf" ? (
+          (proof.kind === "application/pdf" ? (
             <object data={proof.url} type="application/pdf" className="dialog__pdf" aria-label={`PDF ${proof.name}`}>
               <a href={proof.url} download={proof.name}>
                 Baixar {proof.name}
               </a>
             </object>
-          ) : (
+          ) : shownInline(proof.kind) ? (
             <img src={proof.url} alt={`Comprovante enviado para o pagamento de ${player.name}`} className="dialog__img" />
+          ) : (
+            <p className="help">
+              Foto de iPhone (HEIC), que o navegador não mostra.{" "}
+              <a href={proof.url} download={proof.name}>
+                Baixar {proof.name}
+              </a>
+            </p>
           ))}
       </div>
 

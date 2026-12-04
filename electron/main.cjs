@@ -1,5 +1,5 @@
 // Janela do BotaFut no Windows. Abre a versão compilada (dist/) direto do disco.
-const { app, BrowserWindow, Menu, shell } = require("electron");
+const { app, BrowserWindow, Menu, session, shell } = require("electron");
 const path = require("node:path");
 
 const DEV_URL = process.env.BOTAFUT_DEV_URL; // ex.: http://localhost:5173 durante o desenvolvimento
@@ -56,5 +56,17 @@ app.on("second-instance", () => {
 });
 
 Menu.setApplicationMenu(null);
-app.whenReady().then(createWindow);
+
+// O app não usa câmera, microfone, localização nem notificações: só copiar o link da turma.
+const ALLOWED_PERMISSIONS = new Set(["clipboard-sanitized-write"]);
+app.on("web-contents-created", (_event, contents) => {
+  contents.on("will-attach-webview", (event) => event.preventDefault());
+});
+
+app.whenReady().then(() => {
+  session.defaultSession.setPermissionRequestHandler((_contents, permission, callback) => {
+    callback(ALLOWED_PERMISSIONS.has(permission));
+  });
+  createWindow();
+});
 app.on("window-all-closed", () => app.quit());

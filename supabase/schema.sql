@@ -172,17 +172,25 @@ as $$
   select exists (select 1 from public.peladas where share_token::text = p_token and owner = auth.uid());
 $$;
 
--- Tudo explícito: o projeto foi criado com "Grant API access to new tables automatically" desligado.
+-- Tudo explícito: o projeto foi criado com "Grant API access to new tables automatically" desligado,
+-- mas o Supabase ainda libera funções novas para todos. token_do_dono é só de quem tem conta.
 grant usage on schema public to anon, authenticated;
+revoke execute on function public.token_existe(text) from public;
+revoke execute on function public.token_do_dono(text) from public, anon;
 grant execute on function public.token_existe(text) to anon, authenticated;
 grant execute on function public.token_do_dono(text) to authenticated;
 
 -- 4. Comprovantes (Storage) ----------------------------------------------------
 -- Cada arquivo fica em comprovantes/<link secreto>/<jogador>-<id>.<ext>.
 -- Qualquer um com o link pode subir; só o dono da pelada vê e apaga.
+-- Só fotos e PDF, com a lista fechada: SVG fica de fora porque pode levar código.
+-- (A mesma lista está em PROOF_UPLOAD_TYPES, em src/lib/proofs.ts.)
 
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
-values ('comprovantes', 'comprovantes', false, 15728640, array['image/*', 'application/pdf'])
+values ('comprovantes', 'comprovantes', false, 15728640, array[
+  'image/jpeg', 'image/jpg', 'image/png', 'image/webp', 'image/gif',
+  'image/heic', 'image/heif', 'image/avif', 'application/pdf'
+])
 on conflict (id) do update
   set public = excluded.public,
       file_size_limit = excluded.file_size_limit,

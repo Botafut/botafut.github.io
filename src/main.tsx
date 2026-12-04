@@ -7,8 +7,16 @@ import "@fontsource/jetbrains-mono/500.css";
 import "./styles/app.css";
 import { App } from "./App";
 
-createRoot(document.getElementById("root")!).render(
-  <StrictMode>
-    <App />
-  </StrictMode>,
-);
+const root = document.getElementById("root")!;
+
+// Dentro de outro site (um iframe), alguém poderia esconder o app e enganar os cliques
+// (confirmar pagamento, anexar arquivo). Então o BotaFut só abre como página principal.
+if (window.top !== window.self) {
+  root.textContent = "Abra o BotaFut direto em botafut.github.io.";
+} else {
+  createRoot(root).render(
+    <StrictMode>
+      <App />
+    </StrictMode>,
+  );
+}

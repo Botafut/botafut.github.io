@@ -32,9 +32,9 @@ const SUPABASE_STUB = `
   grant select, insert, update, delete on storage.objects to anon, authenticated;
   grant select on storage.buckets to anon, authenticated;
   -- como no projeto real, criado com "Grant API access to new tables automatically" desligado:
-  -- nada de permissão automática, nem nas tabelas nem nas funções
+  -- tabelas novas sem permissão automática, mas funções novas liberadas para todos (anon incluído)
   alter default privileges in schema public revoke all on tables from public;
-  alter default privileges in schema public revoke execute on functions from public;
+  alter default privileges in schema public grant execute on functions to anon, authenticated;
   revoke create on schema public from public;
 `;
 
@@ -200,6 +200,24 @@ describe("schema.sql", () => {
       `${token}/p2-ghi.pdf`,
     ]);
     expect(again).toBe("paid");
+  });
+
+  it("a turma não usa as funções só do ADM", async () => {
+    await as("anon");
+    expect(await fails("select public.token_do_dono($1)", [token])).toMatch(/permission denied/);
+    expect(await fails("select public.token_existe($1)", [token])).toBeNull();
+    await as("authenticated", A);
+    const [{ mine }] = await rows<{ mine: boolean }>("select public.token_do_dono($1) as mine", [token]);
+    expect(mine).toBe(true);
+  });
+
+  it("o bucket aceita só fotos e PDF, sem SVG", async () => {
+    await as("postgres");
+    const [{ types }] = await rows<{ types: string[] }>("select allowed_mime_types as types from storage.buckets where id = 'comprovantes'");
+    expect(types).toContain("image/jpeg");
+    expect(types).toContain("application/pdf");
+    expect(types).not.toContain("image/*");
+    expect(types.some((t) => t.includes("svg"))).toBe(false);
   });
 
   it("o ADM escreve os pagamentos direto, e o outro ADM não", async () => {
