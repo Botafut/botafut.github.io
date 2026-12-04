@@ -9,9 +9,10 @@ import { join } from "node:path";
 
 const ROOT = process.cwd();
 const OUT = join(ROOT, ".publicar");
-const REPO = "Davi-Pettersen/botafut";
+const REPO = "Botafut/botafut.github.io";
 const INSTALLER = `https://github.com/${REPO}/releases/latest/download/BotaFut-instalador.exe`;
-const APP = "https://davi-pettersen.github.io/botafut/app/";
+const SITE = "https://botafut.github.io/";
+const APP = `${SITE}app/`;
 
 const git = (args, cwd = ROOT) => execFileSync("git", args, { cwd, encoding: "utf8" }).trim();
 
@@ -49,4 +50,4 @@ git([...who, "commit", "-q", "-m", `Site publicado a partir de ${commit}`], OUT)
 execFileSync("git", ["push", "-q", "--force", remote, "gh-pages"], { cwd: OUT, stdio: "inherit" });
 rmSync(OUT, { recursive: true, force: true });
 
-console.log(`Publicado. Em um ou dois minutos: https://davi-pettersen.github.io/botafut/ (app em ${APP})`);
+console.log(`Publicado. Em um ou dois minutos: ${SITE} (app em ${APP})`);

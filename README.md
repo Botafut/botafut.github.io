@@ -19,10 +19,10 @@ Com uma conta (e-mail e senha), os dados vão para o Supabase e aparecem no PC e
 Para ligar a nuvem (uma vez só):
 
 1. Crie o projeto no Supabase, abra o **SQL Editor**, cole o arquivo `supabase/schema.sql` inteiro e clique em **Run**.
-2. Em **Authentication → URL Configuration**, ponha em **Site URL** o endereço do app publicado (`https://<usuário>.github.io/botafut/app/`).
+2. Em **Authentication → URL Configuration**, ponha em **Site URL** o endereço do app publicado (`https://botafut.github.io/app/`), e o mesmo endereço em **Redirect URLs**.
 3. Ponha a **Project URL** e a chave **publishable** em `src/lib/cloud-config.ts`. Nunca a chave secreta.
 
-O site fica no GitHub Pages, servido do branch `gh-pages`: `npm run publicar` testa, gera o app e envia a homepage para a raiz e o app para `/app/` (https://davi-pettersen.github.io/botafut/). Os arquivos de `site/` não mudam; os espaços reservados da homepage são preenchidos só na cópia publicada. O instalador do PC vai como anexo de uma release do GitHub, sempre com o nome `BotaFut-instalador.exe`, para o link `releases/latest/download/BotaFut-instalador.exe` não mudar.
+O site fica no GitHub Pages da organização Botafut (repositório `Botafut/botafut.github.io`), servido do branch `gh-pages`: `npm run publicar` testa, gera o app e envia a homepage para a raiz e o app para `/app/` (https://botafut.github.io/). Os arquivos de `site/` não mudam; os espaços reservados da homepage são preenchidos só na cópia publicada. O instalador do PC vai como anexo de uma release do GitHub, sempre com o nome `BotaFut-instalador.exe`, para o link `releases/latest/download/BotaFut-instalador.exe` não mudar.
 
 ## Comandos
 

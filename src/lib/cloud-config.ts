@@ -10,4 +10,4 @@ export const SUPABASE_URL: string = import.meta.env.VITE_SUPABASE_URL || "https:
 export const SUPABASE_KEY: string = import.meta.env.VITE_SUPABASE_KEY || "sb_publishable_2Uv_gZDnKJElH4kbLubL6A_M1HW7WDZ";
 
 // Onde o app fica publicado (GitHub Pages). O app de PC usa este endereço para montar o link da turma.
-export const SITE_URL: string = import.meta.env.VITE_SITE_URL || "https://davi-pettersen.github.io/botafut/app/";
+export const SITE_URL: string = import.meta.env.VITE_SITE_URL || "https://botafut.github.io/app/";
