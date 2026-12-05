@@ -40,6 +40,24 @@ export function Draw({ state, update, notify }: ScreenProps) {
       !sameIds(draw.chosen ?? [], benched.map((p) => p.id)));
 
   const setCount = (n: number) => update((s) => ({ ...s, teamCount: Math.min(MAX_TEAMS, Math.max(MIN_TEAMS, Math.round(n))) }));
+
+  // O campo aceita digitar livre: o número só vale quando cabe; fora disso, avisa e volta ao sair do campo.
+  const [draft, setDraft] = useState<string | null>(null);
+  const shown = draft ?? String(count);
+  const typed = draft ? Number(draft) : null;
+  const typedBad = typed !== null && (typed < MIN_TEAMS || typed > maxTeams);
+  const typeCount = (raw: string) => {
+    const digits = raw.replace(/\D/g, "");
+    // com o número antigo ainda no campo, vale o dígito novo ("3" + "4" vira 4)
+    const v = digits.length > 1 ? digits.replace(shown, "").slice(-1) || shown : digits;
+    setDraft(v);
+    const n = Number(v);
+    if (v && n >= MIN_TEAMS && n <= maxTeams) setCount(n);
+  };
+  const stepCount = (delta: number) => {
+    setDraft(null);
+    setCount(count + delta);
+  };
   const toggleBench = (id: string) =>
     update((s) => ({ ...s, benched: s.benched.includes(id) ? s.benched.filter((x) => x !== id) : [...s.benched, id] }));
 
@@ -108,24 +126,43 @@ export function Draw({ state, update, notify }: ScreenProps) {
         <div className="field">
           <label htmlFor="times">Quantos times</label>
           <div className="stepper">
-            <button type="button" className="btn btn--icon" onClick={() => setCount(count - 1)} disabled={count <= MIN_TEAMS} aria-label="Um time a menos">
+            <button type="button" className="btn btn--icon" onClick={() => stepCount(-1)} disabled={count <= MIN_TEAMS} aria-label="Um time a menos">
               <Icon name="minus" />
             </button>
             <input
               id="times"
               name="times"
               className="input input--figure"
-              type="number"
+              type="text"
               inputMode="numeric"
-              min={MIN_TEAMS}
-              max={MAX_TEAMS}
-              value={count}
-              onChange={(e) => setCount(Number(e.target.value) || MIN_TEAMS)}
+              autoComplete="off"
+              value={shown}
+              aria-invalid={typedBad || undefined}
+              aria-describedby={typedBad ? "times-ajuda" : undefined}
+              onFocus={(e) => e.currentTarget.select()}
+              onChange={(e) => typeCount(e.target.value)}
+              onBlur={() => setDraft(null)}
+              onKeyDown={(e) => {
+                if (e.key === "ArrowUp" && count < maxTeams) {
+                  e.preventDefault();
+                  stepCount(1);
+                } else if (e.key === "ArrowDown" && count > MIN_TEAMS) {
+                  e.preventDefault();
+                  stepCount(-1);
+                } else if (e.key === "Enter") {
+                  e.currentTarget.blur();
+                }
+              }}
             />
-            <button type="button" className="btn btn--icon" onClick={() => setCount(count + 1)} disabled={count >= maxTeams} aria-label="Um time a mais">
+            <button type="button" className="btn btn--icon" onClick={() => stepCount(1)} disabled={count >= maxTeams} aria-label="Um time a mais">
               <Icon name="plus" />
             </button>
           </div>
+          {typedBad && (
+            <p id="times-ajuda" className="help help--error">
+              {typed! < MIN_TEAMS ? `São pelo menos ${MIN_TEAMS} times.` : `Com ${going.length} confirmados, dá para até ${maxTeams} times.`}
+            </p>
+          )}
         </div>
         <p className="draw-controls__math">
           <span className="num">{going.length}</span> confirmados:{" "}
