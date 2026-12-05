@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BOTAFUT</title>
+<meta name="description" content="BOTAFUT organiza a pelada: cadastre os jogadores com nível, sorteie times equilibrados e veja quem já pagou o PIX.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@800&family=Albert+Sans:wght@400;500&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<script>document.documentElement.classList.add('js');</script>
+</head>
+<body>
+<a class="skip" href="#main">Pular para o conteúdo</a>
+
+<header class="nav">
+  <div class="container nav__inner">
+    <a class="wordmark" href="#main" aria-label="BOTAFUT, início">
+      <img src="marca.svg" alt="" width="128" height="36">
+    </a>
+    <ul class="nav__links">
+      <li><a href="#niveis">Níveis</a></li>
+      <li><a href="#pagamento">Pagamento</a></li>
+      <li><a class="btn btn--on-ink" href="#usar">Usar agora</a></li>
+    </ul>
+  </div>
+</header>
+
+<main id="main">
+  <section class="hero">
+    <div class="container hero__grid">
+      <div class="hero__text">
+        <h1>Sorteio justo, pelada sem panelinha</h1>
+        <p class="lead">Dê um nível a cada jogador e sorteie times justos num clique.</p>
+        <div class="hero__actions">
+          <a class="btn btn--windows" href="#usar">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/></svg>
+            Baixar para Windows
+          </a>
+          <a class="btn btn--phone" href="#usar">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect width="14" height="20" x="5" y="2" rx="2" ry="2"/><path d="M12 18h.01"/></svg>
+            Abrir no celular
+          </a>
+        </div>
+        <p class="hero__note">No celular não tem loja: abre no navegador e instala com um toque.</p>
+      </div>
+
+      <figure class="shot" data-slot="sorteio" data-kind="product" data-alt="Tela de sorteio do BOTAFUT: dois times de quatro, a soma dos pesos de cada um e a diferença zero">
+        <div class="app">
+          <div class="app__head">
+            <p class="app__title">Sorteio</p>
+            <p class="app__meta">Exemplo com 8 jogadores, 4 contra 4</p>
+          </div>
+          <div class="teams">
+            <div class="team" role="group" aria-labelledby="team-a-name">
+              <p class="team__name" id="team-a-name">Time A</p>
+              <ol class="team__list" data-team="a">
+                <li><span class="player"><span class="player__name">Rafa</span><span class="player__level">Muito bom</span></span><span class="player__w">5</span></li>
+                <li><span class="player"><span class="player__name">Bruno</span><span class="player__level">Bom</span></span><span class="player__w">4</span></li>
+                <li><span class="player"><span class="player__name">Diego</span><span class="player__level">Ruim</span></span><span class="player__w">2</span></li>
+                <li><span class="player"><span class="player__name">Fabinho</span><span class="player__level">Horrível</span></span><span class="player__w">1</span></li>
+              </ol>
+              <p class="team__sum"><span>Soma dos pesos</span><b data-total="a">12</b></p>
+            </div>
+            <div class="team" role="group" aria-labelledby="team-b-name">
+              <p class="team__name" id="team-b-name">Time B</p>
+              <ol class="team__list" data-team="b">
+                <li><span class="player"><span class="player__name">Léo</span><span class="player__level">Bom</span></span><span class="player__w">4</span></li>
+                <li><span class="player"><span class="player__name">Caio</span><span class="player__level">Médio</span></span><span class="player__w">3</span></li>
+                <li><span class="player"><span class="player__name">Gui</span><span class="player__level">Médio</span></span><span class="player__w">3</span></li>
+                <li><span class="player"><span class="player__name">Edu</span><span class="player__level">Ruim</span></span><span class="player__w">2</span></li>
+              </ol>
+              <p class="team__sum"><span>Soma dos pesos</span><b data-total="b">12</b></p>
+            </div>
+          </div>
+          <div class="app__foot">
+            <p class="diff"><span>Diferença</span><b data-diff>0</b></p>
+            <button class="btn btn--on-ink app__redraw" type="button" id="redraw">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m18 14 4 4-4 4"/><path d="m18 2 4 4-4 4"/><path d="M2 18h1.973a4 4 0 0 0 3.3-1.7l5.454-8.6a4 4 0 0 1 3.3-1.7H22"/><path d="M2 6h1.972a4 4 0 0 1 3.6 2.2"/><path d="M22 18h-6.041a4 4 0 0 1-3.3-1.8l-.359-.45"/></svg>
+              Sortear de novo
+            </button>
+          </div>
+          <p class="visually-hidden" role="status" id="draw-status"></p>
+        </div>
+      </figure>
+    </div>
+  </section>
+
+  <section class="section section--tight-top" id="niveis">
+    <div class="container levels">
+      <div class="head">
+        <h2>Cinco níveis, um peso cada</h2>
+        <p class="lead">Você escolhe o nível de cada jogador no cadastro. O sorteio usa o peso.</p>
+      </div>
+      <ol class="levels__list">
+        <li><h3>Muito bom</h3><p>Resolve o jogo sozinho.</p><p class="weight"><b>5</b><span>peso</span></p></li>
+        <li><h3>Bom</h3><p>Segura o meio e ainda faz o dele.</p><p class="weight"><b>4</b><span>peso</span></p></li>
+        <li><h3>Médio</h3><p>Não compromete. Também não salva.</p><p class="weight"><b>3</b><span>peso</span></p></li>
+        <li><h3>Ruim</h3><p>Corre o jogo todo, acerta metade.</p><p class="weight"><b>2</b><span>peso</span></p></li>
+        <li><h3>Horrível</h3><p>Veio pela resenha e pelo churrasco.</p><p class="weight"><b>1</b><span>peso</span></p></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="section section--tight-top" id="sorteio">
+    <div class="container">
+      <div class="statement">
+        <h2>Três bons de um lado e três ruins do outro? No BOTAFUT isso não sai.</h2>
+        <p class="lead">O sorteio soma os níveis de cada time e espalha fracos, médios e fortes por igual entre os times. Dá para sortear dois times ou mais, e quem sobra forma o time de fora.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="pagamento">
+    <div class="container pay-split">
+      <div class="pay-text">
+        <h2>Pagou, ganhou o check verde</h2>
+        <ol class="steps">
+          <li><h3>O organizador põe a chave PIX</h3><p>Nome, chave e valor viram um QR Code do PIX para mandar no grupo.</p></li>
+          <li><h3>Cada jogador envia o comprovante</h3><p>Pagou no app do banco? É só anexar o print ou o PDF.</p></li>
+          <li><h3>O nome fica verde na lista</h3><p>Na hora, ou depois que o organizador confere o comprovante.</p></li>
+        </ol>
+      </div>
+
+      <figure class="shot shot--capture">
+        <div class="shot__frame" data-slot="pagamentos" data-kind="product">
+          <img src="img/pagamentos.png" width="780" height="582" alt="Aba de pagamentos do BOTAFUT no Windows: 3 de 12 pagaram, R$ 75,00 arrecadados de R$ 300,00. Biel, Caio e Gui com check verde, Dudu em análise com o botão Confirmar, Juninho com falta pagar.">
+        </div>
+        <figcaption>A aba de pagamentos do BOTAFUT para Windows, com jogadores de exemplo.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="band-ink" id="dinheiro">
+    <div class="container">
+      <h2>O dinheiro não passa pelo app</h2>
+      <div class="money">
+        <div><h3>PIX direto</h3><p>Da conta do jogador direto para a do organizador.</p></div>
+        <div><h3>Só o comprovante</h3><p>O BOTAFUT só guarda o arquivo para conferir.</p></div>
+        <div><h3>Fica no seu PC</h3><p>No Windows, tudo fica salvo só no seu computador.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="usar">
+    <div class="container">
+      <div class="dl-head">
+        <h2>Instale no PC, abra no celular</h2>
+        <p class="lead">Sem loja de aplicativo. Escolha onde vai organizar a próxima pelada.</p>
+      </div>
+      <div class="platforms">
+        <div class="platform">
+          <h3>Windows</h3>
+          <ol class="platform__steps">
+            <li>Baixe o instalador.</li>
+            <li>Abra o arquivo e siga as telas.</li>
+          </ol>
+          <p class="platform__go"><a href="https://github.com/Botafut/botafut.github.io/releases/latest/download/BotaFut-instalador.exe">Baixar BotaFut-instalador.exe</a></p>
+        </div>
+        <div class="platform">
+          <h3>Celular</h3>
+          <ol class="platform__steps">
+            <li>Abra o endereço no navegador, no iPhone ou no Android.</li>
+            <li>Toque em Instalar, no alto do app.</li>
+            <li>Confirme. O BotaFut fica na tela de início, como os outros apps.</li>
+          </ol>
+          <p class="platform__go"><a href="app/">botafut.github.io/app</a></p>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="container">
+    <p class="footer__mast">Botafut</p>
+    <div class="footer__row">
+      <ul class="footer__links">
+        <li><a href="#niveis">Níveis</a></li>
+        <li><a href="#pagamento">Pagamento</a></li>
+        <li><a href="#usar">Usar agora</a></li>
+        <li><a href="privacidade.html">Política de privacidade</a></li>
+      </ul>
+      <p class="footer__legal">© 2026 Botafut</p>
+    </div>
+  </div>
+</footer>
+
+<script src="app.js"></script>
+</body>
+</html>
